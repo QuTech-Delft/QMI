@@ -16,9 +16,8 @@ import time
 
 import qmi
 from qmi.instruments.dummy.noisy_sine_generator import NoisySineGenerator
-from qmi.utils.context_managers import start_stop
 
-with start_stop(qmi, "nsg_server"):
+with qmi.start("nsg_server"):
 
     with qmi.make_instrument("nsg", NoisySineGenerator) as nsg:
         time.sleep(0.100)

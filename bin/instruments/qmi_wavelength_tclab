@@ -8,7 +8,6 @@ import time
 
 import qmi
 from qmi.instruments.wavelength.tclab import Wavelength_TC_Lab
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -87,15 +86,13 @@ def parse_instrument_source(args) -> AbstractContextManager:
 
     # make the instrument
     if args.serial is not None:
-        return open_close(
-            qmi.make_instrument(
-                instrument_name="TCLAB",
-                instrument_class=Wavelength_TC_Lab,
-                transport="usbtmc:vendorid=0x{vendor:04x}:productid=0x{product:04x}:serialnr={serial}".format(
-                    vendor=Wavelength_TC_Lab.USB_VENDOR_ID,
-                    product=Wavelength_TC_Lab.USB_PRODUCT_ID,
-                    serial=args.serial
-                )
+        return qmi.make_instrument(
+            instrument_name="TCLAB",
+            instrument_class=Wavelength_TC_Lab,
+            transport="usbtmc:vendorid=0x{vendor:04x}:productid=0x{product:04x}:serialnr={serial}".format(
+                vendor=Wavelength_TC_Lab.USB_VENDOR_ID,
+                product=Wavelength_TC_Lab.USB_PRODUCT_ID,
+                serial=args.serial
             )
         )
 

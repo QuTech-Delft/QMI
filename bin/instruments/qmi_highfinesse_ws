@@ -15,13 +15,11 @@ Example uses:
 import argparse
 import sys
 import time
-from contextlib import AbstractContextManager
 from collections.abc import Callable
 
 import qmi
 from qmi.core.exceptions import QMI_InstrumentException
 from qmi.instruments.high_finesse.wlm import HighFinesse_Wlm
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -108,12 +106,11 @@ def _perform_actions(instr, args: argparse.Namespace):
         _log_values(args.log, funcs)
 
 
-def _parse_instrument_source() -> AbstractContextManager:
-    instr = open_close(qmi.make_instrument(
+def _parse_instrument_source() -> HighFinesse_Wlm:
+    return qmi.make_instrument(
         instrument_name="wlm",
-        instrument_class=HighFinesse_Wlm)
+        instrument_class=HighFinesse_Wlm
     )
-    return instr
 
 
 def _show_instrument_version(instr: HighFinesse_Wlm):

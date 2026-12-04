@@ -7,7 +7,6 @@ import sys
 
 import qmi
 from qmi.instruments.thorlabs.k10cr1 import Thorlabs_K10CR1
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -92,12 +91,10 @@ def run() -> int:
 def parse_instrument_source(args) -> AbstractContextManager:
     # make the instrument
     if args.serial is not None:
-        return open_close(
-            qmi.make_instrument(
-                instrument_name="K10CR1",
-                instrument_class=Thorlabs_K10CR1,
-                transport=f"serial:/dev/serial/by-id/usb-Thorlabs_Kinesis_K10CR1_Rotary_Stage_{args.serial}-if00-port0"
-            )
+        return qmi.make_instrument(
+            instrument_name="K10CR1",
+            instrument_class=Thorlabs_K10CR1,
+            transport=f"serial:/dev/serial/by-id/usb-Thorlabs_Kinesis_K10CR1_Rotary_Stage_{args.serial}-if00-port0"
         )
 
     # get the instrument

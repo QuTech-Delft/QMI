@@ -719,19 +719,36 @@ which has the same effect as::
     finally:
         instr.close()
 
-Alternatively, the `open_close` context manager,from ``qmi.utils.context_managers`` can be used, but this context manager
-will be obsoleted. That option requires making the instrument instance first and then giving it as an input to the context manager.
-
 For tasks we can use the context management protocol to automatically start the task thread when entering a task's `QMI_LoopTask` context,
 and stopping and joining to it at exit. Similar to the instrument, we can do::
 
     with qmi.make_task("task_name", TaskClass, ...) as task:
          task_code_here...
 
-And the task should be stopped and joined after the task is finished. In the ``qmi.utils.context_managers`` is also context manager
-`start_stop_join` to do this, but it will be obsoleted.
+``qmi.utils.context_managers`` also provides a few generic context managers, `start_stop`, `open_close`, `lock_unlock` and
+`subscribe_unsubscribe`, meant for objects that are not context managers themselves. For contexts, tasks and instruments as
+shown above, prefer their own context manager instead.
 
-Further context managers in ``qmi.utils.context_managers`` are `lock_unlock` and `subscribe_unsubscribe` context managers.
+The `start_stop` context manager is meant for objects with `start()`/`stop()` methods, such as an instrument with an
+acquisition or output start/stop, or an ADwin process (`qmi.utils.adwin_manager.AdwinProcess`). Typical use::
+
+    with start_stop(awg):
+        custom_code_here...
+
+which has the same effect as::
+
+    awg.start()
+    try:
+        custom_code_here...
+    finally:
+        awg.stop()
+
+Similarly, `open_close` is meant for objects with `open()`/`close()` methods, such as a transport (`QMI_UdpTransport`,
+`QMI_TcpTransport`). Typical use::
+
+    with open_close(transport):
+        custom_code_here...
+
 The `lock_unlock` manager is meant for RPC objects that the user wants to lock while they are used by some script or task.
 Typical use::
 

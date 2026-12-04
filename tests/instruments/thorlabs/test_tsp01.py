@@ -4,7 +4,6 @@ import logging
 
 import qmi.core.exceptions
 from qmi.instruments.thorlabs import Thorlabs_Tsp01
-from qmi.utils.context_managers import open_close
 
 from tests.patcher import PatcherQmiContext as QMI_Context
 
@@ -32,7 +31,7 @@ class TestThorlabsTsp01(unittest.TestCase):
     def test_reset(self):
         """Test the reset method."""
         expected = [b"*RST\n", b"*OPC?\n"]
-        with open_close(self.instr):
+        with self.instr:
             self.instr.reset()
 
         self._transport_mock.write.assert_called_with(expected[1])
@@ -44,7 +43,7 @@ class TestThorlabsTsp01(unittest.TestCase):
         expected_idn = ["Thorlabs", "TSP01", "59595", "1.23"]
         return_value_str = ",".join(expected_idn) + "\n"
         self._transport_mock.read_until.return_value = return_value_str.encode()
-        with open_close(self.instr):
+        with self.instr:
             idn = self.instr.get_idn()
 
         self._transport_mock.write.assert_called_with(expected)
@@ -58,7 +57,7 @@ class TestThorlabsTsp01(unittest.TestCase):
         unexpected_idn = ["koekkoek", "Thorlabs", "TSP01", "59595", "1.23"]
         return_value_str = ",".join(unexpected_idn) + "\n"
         self._transport_mock.read_until.return_value = return_value_str.encode()
-        with open_close(self.instr):
+        with self.instr:
             with self.assertRaises(qmi.core.exceptions.QMI_InstrumentException):
                 self.instr.get_idn()
 
@@ -74,7 +73,7 @@ class TestThorlabsTsp01(unittest.TestCase):
 
         # First test. The reading stops at first entry as it starts with "0," and returns empty list
         self._transport_mock.read_until.side_effect = [return_value_1]
-        with open_close(self.instr):
+        with self.instr:
             no_errs = self.instr.get_errors()
 
         self.assertListEqual(no_errs, expected_errors_1)
@@ -82,7 +81,7 @@ class TestThorlabsTsp01(unittest.TestCase):
 
         # Second test. Reading stops at third entry only and returns a list of two errors
         self._transport_mock.read_until.side_effect = [return_value_2, return_value_3, return_value_1]
-        with open_close(self.instr):
+        with self.instr:
             errs = self.instr.get_errors()
 
         self.assertListEqual(errs, expected_errors_2)
@@ -96,7 +95,7 @@ class TestThorlabsTsp01(unittest.TestCase):
         for s in range(3):
             return_value_str = str(expected_values[s]) + "\n"
             self._transport_mock.read_until.return_value = return_value_str.encode()
-            with open_close(self.instr):
+            with self.instr:
                 t = self.instr.get_temperature(sensors[s])
 
             self.assertEqual(t, expected_values[s])
@@ -110,7 +109,7 @@ class TestThorlabsTsp01(unittest.TestCase):
         for s in range(2):
             return_value_str = chr(s) + "\n"
             self._transport_mock.read_until.return_value = return_value_str.encode()
-            with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as err:
+            with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as err:
                 self.instr.get_temperature(sensors[s])
 
             self.assertEqual(str(err.exception), expected_errors[s])
@@ -121,7 +120,7 @@ class TestThorlabsTsp01(unittest.TestCase):
         return_value = 100.0
         return_value_str = str(return_value) + "\n"
         self._transport_mock.read_until.return_value = return_value_str.encode()
-        with open_close(self.instr):
+        with self.instr:
             h2o = self.instr.get_humidity()
 
         self.assertEqual(h2o, return_value)
@@ -134,7 +133,7 @@ class TestThorlabsTsp01(unittest.TestCase):
         expected_error = "Unexpected response to {!r}, got {!r}".format(cmd, err)
         return_value_str = err + "\n"
         self._transport_mock.read_until.return_value = return_value_str.encode()
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as err:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as err:
             self.instr.get_humidity()
 
         self.assertEqual(str(err.exception), expected_error)

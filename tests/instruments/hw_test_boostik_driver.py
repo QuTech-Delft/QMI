@@ -5,7 +5,6 @@
 import argparse
 import qmi
 
-from qmi.utils.context_managers import start_stop, open_close
 from qmi.instruments.nkt_photonics.boostik import KoherasBoostikLaserAmplifier
 
 boostik_transports = {

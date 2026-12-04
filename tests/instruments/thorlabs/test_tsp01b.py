@@ -85,7 +85,6 @@ class DevMock:
 
 from qmi.instruments.thorlabs import Thorlabs_Tsp01b
 import qmi.core.exceptions
-from qmi.utils.context_managers import open_close
 from tests.patcher import PatcherQmiContext
 
 ENDPOINT_TYPE_INTR: int = 0x03
@@ -246,7 +245,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x04, bytes([0x00]))
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string]
-        with open_close(self.instr):
+        with self.instr:
             self.instr.reset()
 
         self._dev.write.assert_called_with(0, command_string, 2000)
@@ -258,7 +257,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x01, bytes([0x00]))
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string]
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
             self.instr.reset()
 
         self.assertEqual(str(exc.exception), expected)
@@ -277,7 +276,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
             )
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock] + reply_strings
-        with open_close(self.instr):
+        with self.instr:
             idn = self.instr.get_idn()
 
         for i in range(4):
@@ -295,7 +294,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x01, bytes([0x00]))
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string]
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
             self.instr.get_idn()
 
         self.assertEqual(str(exc.exception), expected)
@@ -308,7 +307,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x07, b"\x00\x00\x80\x88\xc3")
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string]
-        with open_close(self.instr):
+        with self.instr:
             temp_int = self.instr.get_internal_temperature()
 
         self._dev.write.assert_called_with(0, command_string, 2000)
@@ -321,7 +320,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x13, b"\x03\x02\x24\x00")
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string]
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
             self.instr.get_internal_temperature()
 
         self.assertEqual(str(exc.exception), expected)
@@ -333,7 +332,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x07, b"\x00\x00\x00\x00")
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string]
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
             self.instr.get_internal_temperature()
 
         self.assertEqual(str(exc.exception), expected)
@@ -347,7 +346,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x07, b"\x02\x00\x80\x88\x43")
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string, reply_string]
-        with open_close(self.instr):
+        with self.instr:
             for channel in channels:
                 temp_int = self.instr.get_external_temperature(channel)
                 self.assertEqual(temp_int, expected_t)
@@ -358,7 +357,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         """See that the call excepts on wrong channel number"""
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock]
-        with open_close(self.instr), self.assertRaises(ValueError):
+        with self.instr, self.assertRaises(ValueError):
             self.instr.get_external_temperature(0)
 
     def test_get_humidity(self):
@@ -369,7 +368,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x07, b"\x01\x00\x00\x00\x00")
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string]
-        with open_close(self.instr):
+        with self.instr:
             humidity = self.instr.get_humidity()
 
         self._dev.write.assert_called_with(0, command_string, 2000)
@@ -381,7 +380,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x00, bytes([0x00]), bytes([189]))
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string[:10]]
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
             self.instr.reset()
 
         self.assertEqual(str(exc.exception)[:len(expected)], expected)
@@ -392,7 +391,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x00, bytes([0x00]), bytes([189]))
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string[1:]]
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
             self.instr.reset()
 
         self.assertEqual(str(exc.exception)[:len(expected)], expected)
@@ -403,7 +402,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x00, bytes([0x00]), bytes([189]))
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string]
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
             self.instr.reset()
 
         self.assertEqual(str(exc.exception)[:len(expected)], expected)
@@ -414,7 +413,7 @@ class TestThorlabsTsp01bMethods(unittest.TestCase):
         reply_string = self._create_byte_string(0x04, bytes([0x00]))
         self._dev.read = unittest.mock.Mock()
         self._dev.read.side_effect = [UsbErrorMock, reply_string[:11]]
-        with open_close(self.instr), self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
+        with self.instr, self.assertRaises(qmi.core.exceptions.QMI_InstrumentException) as exc:
             self.instr.reset()
 
         self.assertEqual(str(exc.exception)[:len(expected)], expected)

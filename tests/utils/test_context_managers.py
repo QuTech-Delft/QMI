@@ -1,9 +1,10 @@
 import unittest
+import warnings
 from unittest.mock import Mock
 from types import ModuleType
 
 from qmi.core.pubsub import QMI_SignalReceiver
-from qmi.utils.context_managers import start_stop, start_stop_join, open_close, lock_unlock, subscribe_unsubscribe
+from qmi.utils.context_managers import start_stop, open_close, lock_unlock, subscribe_unsubscribe
 
 from tests.utils import test_module
 
@@ -21,12 +22,6 @@ class StartStop:
 class StartStopNoArgs:
     def start(self) -> None: ...
     def stop(self) -> None: ...
-
-
-class StartStopJoin:
-    def start(self, *args, **kwargs) -> None: ...
-    def stop(self) -> None: ...
-    def join(self) -> None: ...
 
 
 class SubscribeUnsubscribe:
@@ -60,20 +55,23 @@ class TestContextManagers(unittest.TestCase):
 
     def test_with_start_stop(self) -> None:
         """Test that a right type of class has to be given for a `start_stop` context manager for it to work."""
-        iobj_ss = StartStop
-        with start_stop(iobj_ss(), 'foo', bar='bar') as res1:
-            reveal_type(iobj_ss, res1)  # Check if typed as StartStop
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
 
-        iobj_ssna = StartStopNoArgs
-        with start_stop(iobj_ssna()) as res2:
-            reveal_type(iobj_ssna, res2)  # Check if typed as StartStopNoArgs
+            iobj_ss = StartStop
+            with start_stop(iobj_ss(), 'foo', bar='bar') as res1:
+                reveal_type(iobj_ss, res1)  # Check if typed as StartStop
 
-        with start_stop(test_module, "foo", bar=1) as res3:  # type: ignore
-            reveal_type(ModuleType, res3)  # Check if typed as a module
+            iobj_ssna = StartStopNoArgs
+            with start_stop(iobj_ssna()) as res2:
+                reveal_type(iobj_ssna, res2)  # Check if typed as StartStopNoArgs
 
-        iobj = Mock
-        with start_stop(iobj(), 'foo', bar='bar') as res4:
-            reveal_type(iobj, res4)  # Check if typed as Mock
+            with start_stop(test_module, "foo", bar=1) as res3:  # type: ignore
+                reveal_type(ModuleType, res3)  # Check if typed as a module
+
+            iobj = Mock
+            with start_stop(iobj(), 'foo', bar='bar') as res4:
+                reveal_type(iobj, res4)  # Check if typed as Mock
 
         res4.start.assert_called_once_with('foo', bar='bar')
         res4.stop.assert_called_once()
@@ -92,36 +90,14 @@ class TestContextManagers(unittest.TestCase):
         self.assertEqual(exp_err_1, str(err1.exception))
         self.assertEqual(exp_err_2, str(err2.exception))
 
-    def test_with_start_stop_join(self) -> None:
-        """Test that a right type of class has to be given for a `start_stop_join` context manager for it to work."""
-        iobj_ssj = StartStopJoin
-        with start_stop_join(iobj_ssj()) as res1:
-            reveal_type(iobj_ssj, res1)  # Check if typed as StartStopJoin
-
-        iobj = Mock
-        with start_stop(iobj()) as res2:
-            reveal_type(iobj, res2)  # Check if typed as Mock
-
-        with start_stop_join(iobj()) as res3:
-            reveal_type(iobj, res3)  # Check if typed as Mock
-            pass
-
-        res2.join.assert_not_called()
-        res3.join.assert_called()
-
-        # Test with incomplete object
-        exp_err_1 = "'StartStopNoArgs' object has no attribute 'join'"
-        with self.assertRaises(AttributeError) as err1:
-            with start_stop_join(StartStopNoArgs()):  # type: ignore
-                pass
-
-        self.assertEqual(exp_err_1, str(err1.exception))
-
     def test_with_open_close(self) -> None:
         """Test that a right type of class has to be given for a `open_close` context manager for it to work."""
-        iobj = Mock
-        with open_close(iobj()) as oc:
-            reveal_type(iobj, oc)  # Check if types as Mock
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", DeprecationWarning)
+
+            iobj = Mock
+            with open_close(iobj()) as oc:
+                reveal_type(iobj, oc)  # Check if types as Mock
 
         oc.open.assert_called_once()
         oc.close.assert_called_once()

@@ -8,7 +8,6 @@ import time
 
 import qmi
 from qmi.instruments.timebase.dim3000 import TimeBase_DIM3000, DIM3000SweepMode, DIM3000FMDeviation
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -98,11 +97,10 @@ def run() -> int:
 def parse_instrument_source(args) -> AbstractContextManager:
     # make the instrument
     if args.serial is not None:
-        return open_close(
-            qmi.make_instrument(
-                instrument_name="DIM3000",
-                instrument_class=TimeBase_DIM3000,
-                transport=f"serial:{args.serial}")
+        return qmi.make_instrument(
+            instrument_name="DIM3000",
+            instrument_class=TimeBase_DIM3000,
+            transport=f"serial:{args.serial}"
         )
 
     # get the instrument

@@ -7,7 +7,6 @@ import sys
 
 import qmi
 from qmi.instruments.tenma import *  # This may look like unused in IDE but will import all PSU classes.
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -121,20 +120,16 @@ def parse_instrument_source(args) -> AbstractContextManager:
     instr = getattr(qmi.instruments.tenma, f"Tenma72_{args.model}")
     if args.udp is not None:
         port = args.port if args.port != "get" and args.port is not None else 18190  # 18190 is the default in the manual
-        return open_close(
-            qmi.make_instrument(
-                instrument_name=f"tenma72_{args.model}",
-                instrument_class=instr,
-                transport=f"udp:{args.udp}:{port}"
-            )
+        return qmi.make_instrument(
+            instrument_name=f"tenma72_{args.model}",
+            instrument_class=instr,
+            transport=f"udp:{args.udp}:{port}"
         )
     elif args.serial is not None:
-        return open_close(
-            qmi.make_instrument(
-                instrument_name=f"tenma72_{args.model}",
-                instrument_class=instr,
-                transport=f"serial:{args.serial}"
-            )
+        return qmi.make_instrument(
+            instrument_name=f"tenma72_{args.model}",
+            instrument_class=instr,
+            transport=f"serial:{args.serial}"
         )
 
     # get the instrument

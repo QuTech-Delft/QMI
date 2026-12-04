@@ -10,7 +10,6 @@ from qmi.core.exceptions import QMI_ApplicationException
 from qmi.instruments.quantum_composers.pulse_generator9530 import (
     RefClkSource, PulseMode, TriggerMode, TriggerEdge, OutputDriver,
     QuantumComposers_PulseGenerator9530)
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -197,14 +196,13 @@ def parse_instrument_source(args) -> AbstractContextManager:
 
     # make the instrument
     if args.serial is not None or args.host is not None:
-        return open_close(
-            qmi.make_instrument(
-                instrument_name="9530",
-                instrument_class=QuantumComposers_PulseGenerator9530,
-                transport=(
-                    # IPv6 address needs to be in square brackets
-                    f"tcp:{f'[{args.host}]' if ':' in args.host else args.host}" if args.host is not None else
-                    f"serial:/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_{args.serial}-if00-port0")))
+        return qmi.make_instrument(
+            instrument_name="9530",
+            instrument_class=QuantumComposers_PulseGenerator9530,
+            transport=(
+                # IPv6 address needs to be in square brackets
+                f"tcp:{f'[{args.host}]' if ':' in args.host else args.host}" if args.host is not None else
+                f"serial:/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_{args.serial}-if00-port0"))
 
     raise ValueError("Expected a source for the instrument!")
 

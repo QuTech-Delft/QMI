@@ -3,7 +3,6 @@ import unittest
 from unittest.mock import MagicMock
 
 import qmi
-import qmi.utils.context_managers
 from qmi.core.exceptions import QMI_InstrumentException, QMI_InvalidOperationException
 from qmi.core.transport import QMI_Transport
 from qmi.instruments.instru_tech.instrutech_agc302 import InstruTech_AGC302
@@ -29,7 +28,7 @@ class MyTestCase(unittest.TestCase):
         self.transport.read_until.return_value = b'*   1.55E-12\r'
 
         # act
-        with qmi.utils.context_managers.open_close(self.instrument):
+        with self.instrument:
             pressure = self.instrument.read_gauge()
 
         # assert
@@ -41,7 +40,7 @@ class MyTestCase(unittest.TestCase):
         self.transport.read_until.return_value = b'*   1.10E+03\r'
 
         # act and assert
-        with qmi.utils.context_managers.open_close(self.instrument):
+        with self.instrument:
             with self.assertRaises(QMI_InstrumentException):
                 self.instrument.read_gauge()
 
@@ -50,7 +49,7 @@ class MyTestCase(unittest.TestCase):
         self.transport.read_until.return_value = b'*   9.90E+09\r'
 
         # act and assert
-        with qmi.utils.context_managers.open_close(self.instrument):
+        with self.instrument:
             with self.assertRaises(QMI_InstrumentException):
                 self.instrument.read_gauge()
 
@@ -59,7 +58,7 @@ class MyTestCase(unittest.TestCase):
         self.transport.read_until.return_value = b'*   TORR    \r'
 
         # act
-        with qmi.utils.context_managers.open_close(self.instrument):
+        with self.instrument:
             unit = self.instrument.read_pressure_unit()
 
         # assert
@@ -71,7 +70,7 @@ class MyTestCase(unittest.TestCase):
         self.transport.read_until.return_value = b'*   PROGM_OK\r'
 
         # act
-        with qmi.utils.context_managers.open_close(self.instrument):
+        with self.instrument:
             self.instrument.set_pressure_unit('T')
 
         # assert
@@ -82,7 +81,7 @@ class MyTestCase(unittest.TestCase):
         self.transport.read_until.return_value = b'*   PROGM_OK\r'
 
         # act and assert
-        with qmi.utils.context_managers.open_close(self.instrument):
+        with self.instrument:
             with self.assertRaises(ValueError):
                 self.instrument.set_pressure_unit('A')
 
@@ -99,7 +98,7 @@ class MyTestCase(unittest.TestCase):
         self.transport.read_until.return_value = b'?   SYNTX_ER\r'
 
         # act and assert
-        with qmi.utils.context_managers.open_close(self.instrument):
+        with self.instrument:
             with self.assertRaises(QMI_InstrumentException):
                 self.instrument.read_gauge()
 
@@ -110,7 +109,7 @@ class MyTestCase(unittest.TestCase):
         self.transport.read_until.return_value = b'sdfwe\r'
 
         # act and assert
-        with qmi.utils.context_managers.open_close(self.instrument):
+        with self.instrument:
             with self.assertRaises(QMI_InstrumentException):
                 self.instrument.read_gauge()
 

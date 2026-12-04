@@ -7,7 +7,6 @@ import sys
 
 import qmi
 from qmi.instruments.wieserlabs.flexdds import Wieserlabs_FlexDDS_NG_Dual, OutputChannel
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -128,12 +127,10 @@ def parse_instrument_source(args) -> AbstractContextManager:
 
     # make the instrument
     if args.serial is not None:
-        return open_close(
-            qmi.make_instrument(
-                instrument_name="FlexDDS",
-                instrument_class=Wieserlabs_FlexDDS_NG_Dual,
-                transport=f"serial:[/dev/serial/by-id/usb-Wieserlabs_UG_FlexDDS-NG_Console_{args.serial}-if00]"
-            )
+        return qmi.make_instrument(
+            instrument_name="FlexDDS",
+            instrument_class=Wieserlabs_FlexDDS_NG_Dual,
+            transport=f"serial:[/dev/serial/by-id/usb-Wieserlabs_UG_FlexDDS-NG_Console_{args.serial}-if00]"
         )
 
     raise ValueError("Expected a source for the instrument!")

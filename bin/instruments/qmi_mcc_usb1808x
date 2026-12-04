@@ -7,7 +7,6 @@ import sys
 
 import qmi
 from qmi.instruments.mcc.usb1808x import MCC_USB1808X
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -95,9 +94,7 @@ def parse_instrument_source(args) -> AbstractContextManager:
 
     # make the instrument
     if args.serial is not None:
-        return open_close(
-            qmi.make_instrument("DAQ", MCC_USB1808X, args.serial)
-        )
+        return qmi.make_instrument("DAQ", MCC_USB1808X, args.serial)
 
     raise ValueError("Expected a source for the instrument!")
 

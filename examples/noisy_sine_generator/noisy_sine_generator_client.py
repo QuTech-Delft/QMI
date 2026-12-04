@@ -15,9 +15,8 @@ before running this script, with `nsg_server` and `nsg_service` already running:
 import qmi
 
 from qmi.core.pubsub import QMI_SignalReceiver
-from qmi.utils.context_managers import start_stop
 
-with start_stop(qmi, "nsg_client"):
+with qmi.start("nsg_client"):
 
     qmi.show_contexts()
     qmi.show_rpc_objects()
