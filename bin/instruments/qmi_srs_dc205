@@ -6,7 +6,6 @@ import sys
 
 import qmi
 from qmi.instruments.stanford_research_systems.dc205 import SRS_DC205
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -87,11 +86,10 @@ def parse_instrument_source(args) -> AbstractContextManager:
 
     # make the instrument
     if args.serial is not None:
-        return open_close(
-            qmi.make_instrument(
-                instrument_name="DC205",
-                instrument_class=SRS_DC205,
-                transport=f"serial:/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_{args.serial}-if00-port0")
+        return qmi.make_instrument(
+            instrument_name="DC205",
+            instrument_class=SRS_DC205,
+            transport=f"serial:/dev/serial/by-id/usb-FTDI_FT232R_USB_UART_{args.serial}-if00-port0"
         )
 
     raise ValueError("Expected a source for the instrument!")

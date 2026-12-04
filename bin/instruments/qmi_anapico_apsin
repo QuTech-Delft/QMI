@@ -8,7 +8,6 @@ import time
 
 import qmi
 from qmi.instruments.anapico.apsin import Anapico_APSIN
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -151,9 +150,7 @@ def run() -> int:
 def parse_instrument_source(args) -> AbstractContextManager:
     # make the instrument
     if args.serial:
-        return open_close(
-            qmi.make_instrument("APSIN", Anapico_APSIN, f"tcp:{args.host}:18")
-        )
+        return qmi.make_instrument("APSIN", Anapico_APSIN, f"tcp:{args.host}:18")
     # get the instrument
     elif args.address:
         qmi.context().connect_to_peer(args.address.split('.')[0])

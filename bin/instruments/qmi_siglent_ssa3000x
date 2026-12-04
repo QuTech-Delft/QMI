@@ -7,7 +7,6 @@ import sys
 
 import qmi
 from qmi.instruments.siglent.ssa3000x import SSA3000X
-from qmi.utils.context_managers import open_close
 
 
 def run() -> int:
@@ -46,11 +45,10 @@ def run() -> int:
 def parse_source(args) -> AbstractContextManager:
     # make the instrument
     if args.ip is not None:
-        return open_close(
-            qmi.make_instrument(
-                instrument_name="SSA3000X",
-                instrument_class=SSA3000X,
-                transport_descr=f"tcp:{args.ip}:5024")
+        return qmi.make_instrument(
+            instrument_name="SSA3000X",
+            instrument_class=SSA3000X,
+            transport_descr=f"tcp:{args.ip}:5024"
         )
 
     # get the instrument
