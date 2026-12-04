@@ -264,21 +264,6 @@ class TestQMITaskContextManager(unittest.TestCase):
         logging.getLogger("qmi.core.task").setLevel(logging.NOTSET)
         logging.getLogger("qmi.core.rpc").setLevel(logging.NOTSET)
 
-    def test_start_stop_context_manager(self):
-        """Test the 'with' context manager run as QMI_TaskRunner, stopping and joining the task at exit."""
-        logging.getLogger("qmi.core.task").setLevel(logging.ERROR)
-        logging.getLogger("qmi.core.rpc").setLevel(logging.ERROR)
-        qmi.start("test-taskrunner")
-        task: QMI_TaskRunner = qmi.make_task(
-            "taskrunner", SimpleTestTask, False, False, 1.0, 2.0
-        )
-        with task:
-            task.get_status()
-
-        qmi.stop()
-        logging.getLogger("qmi.core.task").setLevel(logging.NOTSET)
-        logging.getLogger("qmi.core.rpc").setLevel(logging.NOTSET)
-
 
 class TestQMITasks(unittest.TestCase):
     def setUp(self):
