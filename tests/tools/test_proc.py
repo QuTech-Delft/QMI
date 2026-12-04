@@ -447,19 +447,31 @@ class QmiProcMethodsTestCase(unittest.TestCase):
                 stdout=fopen,
                 stderr=proc.subprocess.STDOUT,
                 start_new_session=True,
+                creationflags=0,
                 env=os.environ.copy(),
             )
 
     @unittest.mock.patch("sys.platform", "win32")
     def test_start_local_process_winenv(self):
-        """Test start_local_process, happy flow, Windows environment."""
+        """Test start_local_process, happy flow, Windows environment.
+
+        With CREATE_NO_WINDOW, the venv launcher gets an extra conhost.exe child; the real managed
+        process is the next child, and that one's PID must be returned, not conhost.exe's."""
         mock_pid_parent = MagicMock()
-        mock_pid_parent.children = MagicMock(return_value=[(mock_pid:=MagicMock())])
+        conhost_child = MagicMock()
+        conhost_child.name = MagicMock(return_value="conhost.exe")
+        python_child = MagicMock()
+        python_child.name = MagicMock(return_value="python.exe")
+        mock_pid_parent.children = MagicMock(return_value=[conhost_child, python_child])
         with patch(
             "qmi.tools.proc.open", MagicMock(return_value=(fopen := MagicMock()))
         ), patch(
             "qmi.tools.proc.subprocess.Popen",
             MagicMock(return_value=(popen := MagicMock())),
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NEW_PROCESS_GROUP", 0x00000200, create=True
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NO_WINDOW", 0x08000000, create=True
         ), patch(
             "qmi.tools.proc.os.path.isdir", MagicMock(return_value=True)
         ), patch(
@@ -470,7 +482,74 @@ class QmiProcMethodsTestCase(unittest.TestCase):
             _, _, ctxcfg = _build_mock_config()
             popen.poll = MagicMock(return_value=None)
             rt_val = proc.start_local_process("ContextName1")
-            self.assertEqual(rt_val, mock_pid.pid)
+            self.assertEqual(rt_val, python_child.pid)
+            proc.subprocess.Popen.assert_called_once_with(
+                [exec, "-m", ctxcfg.program_module] + ctxcfg.program_args,
+                stdin=proc.subprocess.DEVNULL,
+                stdout=fopen,
+                stderr=proc.subprocess.STDOUT,
+                start_new_session=True,
+                creationflags=0x00000200 | 0x08000000,
+                env=os.environ.copy(),
+            )
+
+    @unittest.mock.patch("sys.platform", "win32")
+    def test_start_local_process_winenv_only_conhost_child(self):
+        """Test start_local_process falls back to the launcher's own PID, Windows environment, when the
+        only child left is conhost.exe."""
+        mock_pid_parent = MagicMock()
+        conhost_child = MagicMock()
+        conhost_child.name = MagicMock(return_value="conhost.exe")
+        mock_pid_parent.children = MagicMock(return_value=[conhost_child])
+        with patch(
+            "qmi.tools.proc.open", MagicMock(return_value=MagicMock())
+        ), patch(
+            "qmi.tools.proc.subprocess.Popen",
+            MagicMock(return_value=(popen := MagicMock())),
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NEW_PROCESS_GROUP", 0x00000200, create=True
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NO_WINDOW", 0x08000000, create=True
+        ), patch(
+            "qmi.tools.proc.os.path.isdir", MagicMock(return_value=True)
+        ), patch(
+            "sys.executable", MagicMock()
+        ), patch(
+            "os.environ.copy", MagicMock()
+        ), patch("qmi.tools.proc.WINENV", True), patch("qmi.tools.proc.psutil.Process", MagicMock(return_value=mock_pid_parent)):
+            _build_mock_config()
+            popen.poll = MagicMock(return_value=None)
+            popen.pid = 42
+            rt_val = proc.start_local_process("ContextName1")
+            self.assertEqual(rt_val, 42)
+
+    @unittest.mock.patch("sys.platform", "win32")
+    def test_start_local_process_winenv_psutil_error(self):
+        """Test start_local_process falls back to the launcher's own PID, Windows environment, when psutil
+        raises an error while looking up the children."""
+        with patch(
+            "qmi.tools.proc.open", MagicMock(return_value=MagicMock())
+        ), patch(
+            "qmi.tools.proc.subprocess.Popen",
+            MagicMock(return_value=(popen := MagicMock())),
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NEW_PROCESS_GROUP", 0x00000200, create=True
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NO_WINDOW", 0x08000000, create=True
+        ), patch(
+            "qmi.tools.proc.os.path.isdir", MagicMock(return_value=True)
+        ), patch(
+            "sys.executable", MagicMock()
+        ), patch(
+            "os.environ.copy", MagicMock()
+        ), patch("qmi.tools.proc.WINENV", True), patch(
+            "qmi.tools.proc.psutil.Process", MagicMock(side_effect=psutil.Error)
+        ):
+            _build_mock_config()
+            popen.poll = MagicMock(return_value=None)
+            popen.pid = 43
+            rt_val = proc.start_local_process("ContextName1")
+            self.assertEqual(rt_val, 43)
 
     def test_start_local_process_stopped(self):
         """Test whether start_local_process raises an exception when the process is not successfully started."""
@@ -1351,6 +1430,7 @@ class QmiProcVenvTestCase(unittest.TestCase):
             stdout=open_mock(),
             stderr=subprocess_patch.STDOUT,
             start_new_session=True,
+            creationflags=0,
             env=os.environ.copy()
         )
         self.addCleanup(qmi_mock)
@@ -1368,6 +1448,8 @@ class QmiProcVenvTestCase(unittest.TestCase):
             "qmi.tools.proc.open"
         ) as open_mock:
             qmi_mock.context = QMI_Context
+            subprocess_patch.CREATE_NEW_PROCESS_GROUP = 0x00000200
+            subprocess_patch.CREATE_NO_WINDOW = 0x08000000
             popen = MagicMock()
             popen.pid = 0
             popen.poll = MagicMock(return_value=None)
@@ -1387,6 +1469,7 @@ class QmiProcVenvTestCase(unittest.TestCase):
             stdout=open_mock(),
             stderr=subprocess_patch.STDOUT,
             start_new_session=True,
+            creationflags=0x00000200 | 0x08000000,
             env=os.environ.copy()
         )
         self.addCleanup(qmi_mock)

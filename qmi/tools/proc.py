@@ -341,12 +341,22 @@ def start_local_process(context_name: str) -> int:
     # Close standard input.
     # Redirect standard output and stderr to the output log file.
     cmdline = [executable, "-m", program_module] + program_args
+
+    # Start the program detached from our console. On Windows, start_new_session has no effect: the
+    # service would share the console of the program that starts it (e.g. a terminal), and when that
+    # console closes, Windows ends every program on it. A console of its own (without a window) and a
+    # process group of its own keep the service and the programs on our console independent.
+    creationflags = 0
+    if sys.platform.startswith("win"):
+        creationflags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+
     try:
         proc = subprocess.Popen(cmdline,
                                 stdin=subprocess.DEVNULL,
                                 stdout=output_file,
                                 stderr=subprocess.STDOUT,
                                 start_new_session=True,
+                                creationflags=creationflags,
                                 env=environment)
     except (OSError, subprocess.SubprocessError) as exc:
         raise ProcessException(f"Can not start program ({type(exc).__name__}: {str(exc)})")
@@ -371,9 +381,15 @@ def start_local_process(context_name: str) -> int:
 
     pid = proc.pid
     if WINENV:
-        parent = psutil.Process(pid)
-        # always the only child, due to the nature in which this process is spawned.
-        pid = parent.children()[0].pid
+        # With CREATE_NO_WINDOW, the venv launcher process gets an extra conhost.exe child of its own;
+        # skip that one to find the actual managed Python process.
+        try:
+            parent = psutil.Process(pid)
+            children = [child for child in parent.children() if child.name().lower() != "conhost.exe"]
+            if children:
+                pid = children[0].pid
+        except psutil.Error:
+            pass
 
     # Return PID of managed process.
     return pid
