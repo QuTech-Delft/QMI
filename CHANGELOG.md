@@ -33,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `QMI_SocketTransport.read` no longer raises a false timeout after a complete read (#280).
 - Socket transports no longer report TCP read errors as UDP packet-size errors (#280).
 - UDP transport descriptors no longer accept the unsupported `connect_timeout` keyword (#280).
-- `qmi.tools.proc.start_local_process` now starts the managed process with `CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW` on Windows, so that stopping a service started from a Git Bash console no longer takes down other programs (e.g. QUI) attached to that same console (#284).
+- On Windows, services started with `qmi_proc` no longer share the console of the terminal that started them, so stopping one no longer also closes QUI (#284).
 
 ## [0.55.0] - 2026-11-16
 
