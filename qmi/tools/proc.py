@@ -341,12 +341,22 @@ def start_local_process(context_name: str) -> int:
     # Close standard input.
     # Redirect standard output and stderr to the output log file.
     cmdline = [executable, "-m", program_module] + program_args
+
+    # Start the program detached from our console. On Windows, start_new_session has no effect: the
+    # service would share the console of the program that starts it (e.g. a terminal), and when that
+    # console closes, Windows ends every program on it. A console of its own (without a window) and a
+    # process group of its own keep the service and the programs on our console independent.
+    creationflags = 0
+    if sys.platform.startswith("win"):
+        creationflags = subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+
     try:
         proc = subprocess.Popen(cmdline,
                                 stdin=subprocess.DEVNULL,
                                 stdout=output_file,
                                 stderr=subprocess.STDOUT,
                                 start_new_session=True,
+                                creationflags=creationflags,
                                 env=environment)
     except (OSError, subprocess.SubprocessError) as exc:
         raise ProcessException(f"Can not start program ({type(exc).__name__}: {str(exc)})")

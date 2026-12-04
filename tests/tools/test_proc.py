@@ -447,6 +447,7 @@ class QmiProcMethodsTestCase(unittest.TestCase):
                 stdout=fopen,
                 stderr=proc.subprocess.STDOUT,
                 start_new_session=True,
+                creationflags=0,
                 env=os.environ.copy(),
             )
 
@@ -461,6 +462,10 @@ class QmiProcMethodsTestCase(unittest.TestCase):
             "qmi.tools.proc.subprocess.Popen",
             MagicMock(return_value=(popen := MagicMock())),
         ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NEW_PROCESS_GROUP", 0x00000200, create=True
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NO_WINDOW", 0x08000000, create=True
+        ), patch(
             "qmi.tools.proc.os.path.isdir", MagicMock(return_value=True)
         ), patch(
             "sys.executable", (exec := MagicMock())
@@ -471,6 +476,15 @@ class QmiProcMethodsTestCase(unittest.TestCase):
             popen.poll = MagicMock(return_value=None)
             rt_val = proc.start_local_process("ContextName1")
             self.assertEqual(rt_val, mock_pid.pid)
+            proc.subprocess.Popen.assert_called_once_with(
+                [exec, "-m", ctxcfg.program_module] + ctxcfg.program_args,
+                stdin=proc.subprocess.DEVNULL,
+                stdout=fopen,
+                stderr=proc.subprocess.STDOUT,
+                start_new_session=True,
+                creationflags=0x00000200 | 0x08000000,
+                env=os.environ.copy(),
+            )
 
     def test_start_local_process_stopped(self):
         """Test whether start_local_process raises an exception when the process is not successfully started."""
@@ -1351,6 +1365,7 @@ class QmiProcVenvTestCase(unittest.TestCase):
             stdout=open_mock(),
             stderr=subprocess_patch.STDOUT,
             start_new_session=True,
+            creationflags=0,
             env=os.environ.copy()
         )
         self.addCleanup(qmi_mock)
@@ -1368,6 +1383,8 @@ class QmiProcVenvTestCase(unittest.TestCase):
             "qmi.tools.proc.open"
         ) as open_mock:
             qmi_mock.context = QMI_Context
+            subprocess_patch.CREATE_NEW_PROCESS_GROUP = 0x00000200
+            subprocess_patch.CREATE_NO_WINDOW = 0x08000000
             popen = MagicMock()
             popen.pid = 0
             popen.poll = MagicMock(return_value=None)
@@ -1387,6 +1404,7 @@ class QmiProcVenvTestCase(unittest.TestCase):
             stdout=open_mock(),
             stderr=subprocess_patch.STDOUT,
             start_new_session=True,
+            creationflags=0x00000200 | 0x08000000,
             env=os.environ.copy()
         )
         self.addCleanup(qmi_mock)
