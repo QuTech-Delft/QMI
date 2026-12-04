@@ -37,7 +37,6 @@ import qmi
 from qmi.core.exceptions import QMI_Exception
 from qmi.core.read_keyboard import KeyboardReader
 from qmi.instruments.dummy.noisy_sine_generator import NoisySineGenerator
-from qmi.utils.context_managers import start_stop_join
 
 from .noisy_sine_generator_controller import NoisySineGeneratorSettings, NoisySineGeneratorController
 
@@ -108,7 +107,7 @@ def main(config: str) -> int:
         )
 
         # Start the task.
-        with start_stop_join(controller):
+        with controller:
             _logger.info("Service running %r - type 'Q' + Enter to terminate.", qmi.context().name)
 
             # Run until termination is requested, either by RPC call or by the user.

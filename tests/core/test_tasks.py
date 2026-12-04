@@ -12,7 +12,6 @@ from unittest.mock import sentinel
 
 import qmi
 import qmi.core.exceptions
-from qmi.utils.context_managers import start_stop, start_stop_join
 from qmi.core.pubsub import QMI_Signal, QMI_SignalReceiver
 from qmi.core.rpc import QMI_RpcObject, rpc_method
 from qmi.core.task import (
@@ -266,30 +265,14 @@ class TestQMITaskContextManager(unittest.TestCase):
         logging.getLogger("qmi.core.rpc").setLevel(logging.NOTSET)
 
     def test_start_stop_context_manager(self):
-        """Test the 'start_stop' context manager run as QMI_TaskRunner."""
+        """Test the 'with' context manager run as QMI_TaskRunner, stopping and joining the task at exit."""
         logging.getLogger("qmi.core.task").setLevel(logging.ERROR)
         logging.getLogger("qmi.core.rpc").setLevel(logging.ERROR)
         qmi.start("test-taskrunner")
         task: QMI_TaskRunner = qmi.make_task(
             "taskrunner", SimpleTestTask, False, False, 1.0, 2.0
         )
-        with start_stop(task):
-            task.get_status()
-
-        task.join()
-        qmi.stop()
-        logging.getLogger("qmi.core.task").setLevel(logging.NOTSET)
-        logging.getLogger("qmi.core.rpc").setLevel(logging.NOTSET)
-
-    def test_start_stop_join_context_manager(self):
-        """Test the 'start_stop_join' context manager run as QMI_TaskRunner."""
-        logging.getLogger("qmi.core.task").setLevel(logging.ERROR)
-        logging.getLogger("qmi.core.rpc").setLevel(logging.ERROR)
-        qmi.start("test-taskrunner2")
-        task: QMI_TaskRunner = qmi.make_task(
-            "taskrunner2", SimpleTestTask, False, False, 1.0, 2.0
-        )
-        with start_stop_join(task):
+        with task:
             task.get_status()
 
         qmi.stop()
@@ -311,7 +294,7 @@ class TestQMITasks(unittest.TestCase):
         logging.getLogger("qmi.core.rpc").setLevel(logging.NOTSET)
 
     def test_context_manager(self):
-        """Test the 'with' context manager does the same as start_stop_join context manager."""
+        """Test the 'with' context manager starts, stops and joins the task."""
         with qmi.make_task(
                 "simple_task_init",
                 SimpleTestTask,
