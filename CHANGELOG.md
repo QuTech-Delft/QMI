@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unit-test clean-ups: consistent shebangs, clearer port numbers and missing `addCleanup` calls in `tests/tools/test_proc.py`, and instrument tests no longer inherit a leftover `QMI_CONFIG` (#274).
 - `QMI_Vxi11Transport.read` now raises `QMI_InstrumentException` instead of `QMI_EndOfInputException` on non-timeout VXI-11 errors, like `read_until` (#280).
 - `qmi.utils.context_managers.start_stop` and `open_close` are no longer deprecated: they remain useful for objects with `start()`/`stop()` or `open()`/`close()` methods that are not context managers themselves, such as instruments with an acquisition or output start/stop, ADwin processes and transports (#282).
+- CLI instrument scripts and instrument tests use the instrument context manager instead of `open_close` (#282).
 
 ### Removed
 - `qmi.utils.context_managers.start_stop_join`. `QMI_TaskRunner` now has its own context manager, so use `with qmi.make_task(...) as task:` or `with <QMI_TaskRunner proxy>:` instead (#282).
