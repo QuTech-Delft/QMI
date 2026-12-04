@@ -507,6 +507,10 @@ class QmiProcMethodsTestCase(unittest.TestCase):
             "qmi.tools.proc.subprocess.Popen",
             MagicMock(return_value=(popen := MagicMock())),
         ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NEW_PROCESS_GROUP", 0x00000200, create=True
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NO_WINDOW", 0x08000000, create=True
+        ), patch(
             "qmi.tools.proc.os.path.isdir", MagicMock(return_value=True)
         ), patch(
             "sys.executable", MagicMock()
@@ -528,6 +532,10 @@ class QmiProcMethodsTestCase(unittest.TestCase):
         ), patch(
             "qmi.tools.proc.subprocess.Popen",
             MagicMock(return_value=(popen := MagicMock())),
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NEW_PROCESS_GROUP", 0x00000200, create=True
+        ), patch(
+            "qmi.tools.proc.subprocess.CREATE_NO_WINDOW", 0x08000000, create=True
         ), patch(
             "qmi.tools.proc.os.path.isdir", MagicMock(return_value=True)
         ), patch(
