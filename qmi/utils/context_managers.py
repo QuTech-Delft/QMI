@@ -1,5 +1,4 @@
 """Context managers for QMI RPC protocol contexts."""
-import warnings
 from contextlib import contextmanager
 from typing import Iterator, Protocol, TypeVar
 
@@ -10,13 +9,6 @@ class StartStoppable(Protocol):
     """Protocol for start_stop context class"""
     def start(self, *args, **kwargs) -> None: ...
     def stop(self) -> None: ...
-
-
-class StartStopJoinable(StartStoppable, Protocol):
-    """Protocol for start_stop context class, but has join as well."""
-    def start(self, *args, **kwargs) -> None: ...
-    def stop(self) -> None: ...
-    def join(self) -> None: ...
 
 
 class OpenClosable(Protocol):
@@ -32,47 +24,36 @@ class LockUnlockable(Protocol):
 
 
 _SS = TypeVar("_SS", bound=StartStoppable)
-_SSJ = TypeVar("_SSJ", bound=StartStopJoinable)
 _OC = TypeVar("_OC", bound=OpenClosable)
 _LU = TypeVar("_LU", bound=LockUnlockable)
 
 
 @contextmanager
 def start_stop(thing: _SS, *args, **kwargs) -> Iterator[_SS]:
-    warnings.warn("This context manager is deprecated.'"
-                  " Contexts can now by managed directly by their own context manager"
-                  " by calling `with qmi.start(...) as context: ...`.", DeprecationWarning, stacklevel=3)
+    """Generic context manager for an object with `start()`/`stop()` methods that is not a context manager itself,
+    such as an instrument with an acquisition or output start/stop (e.g. `Tektronix_Awg5014`, `Yokogawa_DLM4038`)
+    or an ADwin process (`qmi.utils.adwin_manager.AdwinProcess`). It calls `thing.start(*args, **kwargs)` on enter
+    and `thing.stop()` on exit, guaranteeing the latter even if the code in the `with` block raises an error.
+
+    For QMI contexts, tasks and instruments, prefer their own context manager instead: `with qmi.start(...)`,
+    `with <QMI_Context>`, `with qmi.make_task(...)` or `with qmi.make_instrument(...)`.
+    """
     thing.start(*args, **kwargs)
     try:
         yield thing
     finally:
         thing.stop()
-
-
-@contextmanager
-def start_stop_join(thing: _SSJ, *args, **kwargs) -> Iterator[_SSJ]:
-    warnings.warn(
-        "This context manager is obsoleted. The tasks can now by managed directly by their own context manager "
-        "by calling `with qmi.make_task('task_name', TaskClass, args, kwargs) as task: ...`.",
-        DeprecationWarning,
-        stacklevel=3
-    )
-    thing.start(*args, **kwargs)
-    try:
-        yield thing
-    finally:
-        thing.stop()
-        thing.join()
 
 
 @contextmanager
 def open_close(thing: _OC) -> Iterator[_OC]:
-    warnings.warn(
-        "This context manager is obsoleted. The instruments can now by managed directly by their own context manager "
-        "by calling `with qmi.make_instrument('instr_name', InstrClass, args, kwargs) as instr: ...`.",
-        DeprecationWarning,
-        stacklevel=3
-    )
+    """Generic context manager for an object with `open()`/`close()` methods that is not a context manager itself,
+    such as a transport (e.g. `QMI_UdpTransport`, `QMI_TcpTransport`). It calls `thing.open()` on enter and
+    `thing.close()` on exit, guaranteeing the latter even if the code in the `with` block raises an error.
+
+    For QMI contexts, tasks and instruments, prefer their own context manager instead: `with qmi.start(...)`,
+    `with <QMI_Context>`, `with qmi.make_task(...)` or `with qmi.make_instrument(...)`.
+    """
     thing.open()
     try:
         yield thing
