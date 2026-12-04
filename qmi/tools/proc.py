@@ -381,9 +381,15 @@ def start_local_process(context_name: str) -> int:
 
     pid = proc.pid
     if WINENV:
-        parent = psutil.Process(pid)
-        # always the only child, due to the nature in which this process is spawned.
-        pid = parent.children()[0].pid
+        # With CREATE_NO_WINDOW, the venv launcher process gets an extra conhost.exe child of its own;
+        # skip that one to find the actual managed Python process.
+        try:
+            parent = psutil.Process(pid)
+            children = [child for child in parent.children() if child.name().lower() != "conhost.exe"]
+            if children:
+                pid = children[0].pid
+        except psutil.Error:
+            pass
 
     # Return PID of managed process.
     return pid
