@@ -1,5 +1,6 @@
 """Unit tests for the Tektronix 4/5/6 Series MSO driver."""
 
+import logging
 import struct
 import unittest
 from unittest.mock import MagicMock, call, patch
@@ -60,6 +61,10 @@ class TestTektronixMso456(unittest.TestCase):
     """Tests for Tektronix_Mso456, with the transport and SCPI protocol mocked out."""
 
     def setUp(self):
+        # Other test modules may have disabled logging globally with `logging.disable()`, which `assertLogs`
+        # does not override. Lift it for these tests, so that the warning tests can capture the log records.
+        self.addCleanup(logging.disable, logging.root.manager.disable)
+        logging.disable(logging.NOTSET)
         qmi.start("TestTektronixMso456", init_logging=False)
         self.transport = MagicMock()
         self.scpi = MagicMock()
