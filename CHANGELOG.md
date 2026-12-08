@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tests/core/test_qmi_proc.py`, an integration test covering `qmi.tools.proc.run()`'s `--config` argument default value behavior (`default=None` vs. `default=""`) against `QMI_CONFIG`, using the new `tests/core/some_proc_service.py` as a real `qmi_proc start`/`stop` target (#274).
 - QMI driver for the NKT Photonics Fianium (FemtoPower 1060) supercontinuum laser source, `qmi.instruments.nkt_photonics.NktPhotonics_Fianium`, over a serial connection. Includes unit tests in `tests/instruments/nkt_photonics/test_fianium.py`.
 - QMI driver for the NKT Photonics Katana 05 HP pulsed laser, `qmi.instruments.nkt_photonics.NktPhotonics_Katana`, over a serial connection. Includes unit tests in `tests/instruments/nkt_photonics/test_katana.py`.
+- QMI driver for the Tektronix 4, 5 and 6 Series MSO oscilloscopes, `qmi.instruments.tektronix.Tektronix_Mso456`, over TCP or VXI-11 (HiSLIP prepared). Includes unit tests (#287).
 
 ### Changed
 - Minor code style cleanups in `qmi.core.config_defs`, `qmi.core.context_singleton` and `qmi.tools.proc`.
